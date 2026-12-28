@@ -169,4 +169,18 @@
     <string name="fond_explication">Android will show a plain preview in your theme colour. That\'s expected: confirm it, then pick both the home screen and the lock screen.</string>
     <string name="fond_annuler">CANCEL</string>
     <string name="fond_continuer">CONTINUE</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">BACKUP</string>
+    <string name="sv_sauver">SAVE TO A FILE  ›</string>
+    <string name="sv_restaurer">RESTORE FROM A FILE  ›</string>
+    <string name="sv_question">Replace your current settings with the ones in this file?\n\nApps: %1$d\nFolders: %2$d</string>
+    <string name="sv_absentes">Not installed yet: %1$d. They will show up once installed.</string>
+    <string name="sv_remplacer">REPLACE</string>
+    <string name="sv_sauve">Settings saved</string>
+    <string name="sv_restaure">Settings restored</string>
+    <string name="sv_echec">The file could not be written</string>
+    <string name="sv_illisible">Not a Saki Home backup: nothing changed</string>
+    <string name="sv_plus_recent">Made by a newer Saki Home: nothing changed</string>
+    <string name="sv_pas_fichiers">No file manager on this phone</string>
 </resources>

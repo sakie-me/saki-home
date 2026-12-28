@@ -85,7 +85,7 @@ class DeviceStateReader(private val ctx: Context, private val onChange: (DeviceS
             .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) // VPNs are excluded by default.
             .build()
         runCatching { cm.registerNetworkCallback(all, networkCallback) }
-        tm.signalStrength?.let { ss -> signal = ss.level; if (network.isEmpty()) network = runCatching { typeFromSignal(ss) }.getOrDefault("") }
+        runCatching { tm.signalStrength?.let { ss -> signal = ss.level; if (network.isEmpty()) network = typeFromSignal(ss) } }
         val r = newTelephonyCallback()
         telephonyCallback = r
         runCatching { tm.registerTelephonyCallback(ctx.mainExecutor, r) }
@@ -163,8 +163,14 @@ class DeviceStateReader(private val ctx: Context, private val onChange: (DeviceS
         return percent to (i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
     }
 
-    @Suppress("DEPRECATION")
+    /** Read the state again, keeping the last one if Android refuses. */
     fun refresh() {
+        val e = runCatching { read() }.getOrNull() ?: return
+        if (e != last) { last = e; main.post { onChange(e) } }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun read(): DeviceState {
         var vpn = false; var ts = false; var wifiUp = false; var mobile = false
         for (n in cm.allNetworks) {
             val c = cm.getNetworkCapabilities(n) ?: continue
@@ -174,12 +180,11 @@ class DeviceStateReader(private val ctx: Context, private val onChange: (DeviceS
             else if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) mobile = true
         }
         val (battery, plugged) = readBattery()
-        val e = DeviceState(
+        return DeviceState(
             tailscale = ts, vpn = vpn, bluetooth = readBluetooth(),
             network = network, mobileData = mobile, signal = signal,
             wifi = if (wifiUp) 2 else if (wm?.isWifiEnabled == true) 1 else 0,
             battery = battery, plugged = plugged,
         )
-        if (e != last) { last = e; main.post { onChange(e) } }
     }
 }

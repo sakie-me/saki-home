@@ -15,21 +15,25 @@ import android.widget.TextView
 /** Store the options; never rename the keys, they are saved data. */
 object UserPrefs {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("sakixi", Context.MODE_PRIVATE)
-    fun weather(ctx: Context) = prefs(ctx).getBoolean("opt_meteo", true)
+    val DEFAULTS = mapOf("opt_meteo" to true, "opt_agenda" to true, "opt_lecteur" to true, "opt_12h" to false, "opt_vibrations" to true)
+    private fun read(ctx: Context, key: String) = prefs(ctx).getBoolean(key, DEFAULTS.getValue(key))
+    fun all(ctx: Context) = DEFAULTS.keys.associateWith { read(ctx, it) }
+    fun weather(ctx: Context) = read(ctx, "opt_meteo")
     /** Tell whether Breezy is installed; without it the weather and its switch are hidden. */
     fun breezyInstalled(ctx: Context) = ctx.packageManager.getLaunchIntentForPackage("org.breezyweather") != null
     fun weatherVisible(ctx: Context) = weather(ctx) && breezyInstalled(ctx)
-    fun calendar(ctx: Context) = prefs(ctx).getBoolean("opt_agenda", true)
-    fun clock12h(ctx: Context) = prefs(ctx).getBoolean("opt_12h", false)
-    fun vibrations(ctx: Context) = prefs(ctx).getBoolean("opt_vibrations", true)
-    fun player(ctx: Context) = prefs(ctx).getBoolean("opt_lecteur", true)
+    fun calendar(ctx: Context) = read(ctx, "opt_agenda")
+    fun clock12h(ctx: Context) = read(ctx, "opt_12h")
+    fun vibrations(ctx: Context) = read(ctx, "opt_vibrations")
+    fun player(ctx: Context) = read(ctx, "opt_lecteur")
     fun set(ctx: Context, key: String, on: Boolean) { prefs(ctx).edit().putBoolean(key, on).commit() }   // commit, not apply: nothing is lost if the app is killed right after.
 }
 
 /** Show the options; a tap applies and saves at once. */
 @SuppressLint("ViewConstructor")
 class OptionsPanel(ctx: Context, private val mono: Typeface, private val monoLight: Typeface,
-                   private val onCloseRequest: () -> Unit, private val onChange: () -> Unit) : LinearLayout(ctx) {
+                   private val onCloseRequest: () -> Unit, private val onChange: () -> Unit,
+                   private val onSaveSettings: () -> Unit, private val onRestoreSettings: () -> Unit) : LinearLayout(ctx) {
     private lateinit var weatherRow: View
     private lateinit var notificationsRow: View
     private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
@@ -117,6 +121,10 @@ class OptionsPanel(ctx: Context, private val mono: Typeface, private val monoLig
         body.addView(sectionLabel(context.getString(R.string.opt_langue)).apply { setPadding(0, dp(36f), 0, 0) })
         body.addView(languageRows(context, mono, monoLight, context.getString(R.string.langue_auto)))
 
+        body.addView(sectionLabel(context.getString(R.string.sv_titre)).apply { setPadding(0, dp(36f), 0, 0) })
+        body.addView(link(context.getString(R.string.sv_sauver), Palette.ACCENT) { onSaveSettings() })
+        body.addView(link(context.getString(R.string.sv_restaurer), Palette.ACCENT) { onRestoreSettings() })
+
         body.addView(sectionLabel(context.getString(R.string.opt_apropos)).apply { setPadding(0, dp(36f), 0, dp(4f)) })
         val version = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull().orEmpty()
         body.addView(TextView(ctx).apply {
@@ -165,8 +173,13 @@ class OptionsPanel(ctx: Context, private val mono: Typeface, private val monoLig
         }
     }
 
-    private fun explainWallpaper() {
-        val a = context as? android.app.Activity ?: run { MatchingWallpaper.offer(context); return }
+    private fun explainWallpaper() = confirm(context.getString(R.string.fond_explication), context.getString(R.string.fond_continuer)) {
+        if (!MatchingWallpaper.offer(context)) android.widget.Toast.makeText(context, context.getString(R.string.fond_refus), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    /** Ask before acting; `run` is called only on yes. */
+    fun confirm(message: String, yes: String, run: () -> Unit) {
+        val a = context
         val d = resources.displayMetrics.density
         val dialog = android.app.Dialog(a)
         fun action(label: String, colour: Int, run: () -> Unit) = TextView(a).apply {
@@ -181,16 +194,14 @@ class OptionsPanel(ctx: Context, private val mono: Typeface, private val monoLig
             }
             setPadding((24 * d).toInt(), (24 * d).toInt(), (10 * d).toInt(), (8 * d).toInt())
             addView(TextView(a).apply {
-                text = a.getString(R.string.fond_explication)
+                text = message
                 typeface = monoLight; textSize = 16f; setTextColor(Palette.TEXT); setLineSpacing(4 * d, 1f)
                 setPadding(0, 0, (14 * d).toInt(), (18 * d).toInt())
             })
             addView(LinearLayout(a).apply {
                 gravity = Gravity.END
                 addView(action(a.getString(R.string.fond_annuler), Palette.TEXT_SECONDARY) {})
-                addView(action(a.getString(R.string.fond_continuer), Palette.ACCENT) {
-                    if (!MatchingWallpaper.offer(a)) android.widget.Toast.makeText(a, a.getString(R.string.fond_refus), android.widget.Toast.LENGTH_SHORT).show()
-                })
+                addView(action(yes, Palette.ACCENT, run))
             }, LayoutParams(-1, -2))
         }
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)

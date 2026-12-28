@@ -168,4 +168,18 @@
     <string name="fond_explication">Android zeigt eine einfarbige Vorschau in deiner Themenfarbe. Das ist normal: bestätige sie und wähle dann Startbildschirm und Sperrbildschirm.</string>
     <string name="fond_annuler">ABBRECHEN</string>
     <string name="fond_continuer">WEITER</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">SICHERUNG</string>
+    <string name="sv_sauver">IN EINER DATEI SICHERN  ›</string>
+    <string name="sv_restaurer">AUS EINER DATEI WIEDERHERSTELLEN  ›</string>
+    <string name="sv_question">Deine aktuellen Einstellungen durch die aus dieser Datei ersetzen?\n\nApps: %1$d\nOrdner: %2$d</string>
+    <string name="sv_absentes">Noch nicht installiert: %1$d. Sie erscheinen, sobald sie installiert sind.</string>
+    <string name="sv_remplacer">ERSETZEN</string>
+    <string name="sv_sauve">Einstellungen gesichert</string>
+    <string name="sv_restaure">Einstellungen wiederhergestellt</string>
+    <string name="sv_echec">Die Datei konnte nicht geschrieben werden</string>
+    <string name="sv_illisible">Das ist keine Sicherung von Saki Home: nichts geändert</string>
+    <string name="sv_plus_recent">Von einer neueren Version: nichts geändert</string>
+    <string name="sv_pas_fichiers">Kein Dateimanager auf diesem Telefon</string>
 </resources>

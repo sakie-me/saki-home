@@ -47,7 +47,7 @@ A dumbphone takes features away. Saki Home keeps them and puts you in control: y
 
 ## Install
 
-1. Download `saki-home-0.2.1.apk` from [Releases](../../releases).
+1. Download `saki-home-0.3.0.apk` from [Releases](../../releases).
 2. Install it, then open Saki Home and tap **Set as home screen**.
 3. Saki Home asks for each access only when a feature needs it. Every access is optional.
 

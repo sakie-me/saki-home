@@ -168,4 +168,18 @@
     <string name="fond_explication">Android va montrer un aperçu tout uni, à la couleur de ton thème. C\'est normal : valide-le, puis choisis l\'écran d\'accueil et l\'écran de verrouillage.</string>
     <string name="fond_annuler">ANNULER</string>
     <string name="fond_continuer">CONTINUER</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">SAUVEGARDE</string>
+    <string name="sv_sauver">SAUVEGARDER DANS UN FICHIER  ›</string>
+    <string name="sv_restaurer">RESTAURER UN FICHIER  ›</string>
+    <string name="sv_question">Remplacer tes réglages actuels par ceux de ce fichier ?\n\nApplis : %1$d\nDossiers : %2$d</string>
+    <string name="sv_absentes">Pas encore installées : %1$d. Elles apparaîtront une fois installées.</string>
+    <string name="sv_remplacer">REMPLACER</string>
+    <string name="sv_sauve">Réglages sauvegardés</string>
+    <string name="sv_restaure">Réglages restaurés</string>
+    <string name="sv_echec">Le fichier n\'a pas pu être écrit</string>
+    <string name="sv_illisible">Pas une sauvegarde de Saki Home : rien n\'a changé</string>
+    <string name="sv_plus_recent">Sauvegarde d\'une version plus récente : rien n\'a changé</string>
+    <string name="sv_pas_fichiers">Aucun gestionnaire de fichiers sur ce téléphone</string>
 </resources>

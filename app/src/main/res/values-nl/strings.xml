@@ -168,4 +168,18 @@
     <string name="fond_explication">Android toont een effen voorbeeld in de kleur van je thema. Dat is normaal: bevestig het en kies dan het startscherm en het vergrendelscherm.</string>
     <string name="fond_annuler">ANNULEREN</string>
     <string name="fond_continuer">DOORGAAN</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">BACK-UP</string>
+    <string name="sv_sauver">OPSLAAN IN EEN BESTAND  ›</string>
+    <string name="sv_restaurer">HERSTELLEN UIT EEN BESTAND  ›</string>
+    <string name="sv_question">Je huidige instellingen vervangen door die uit dit bestand?\n\nApps: %1$d\nMappen: %2$d</string>
+    <string name="sv_absentes">Nog niet geïnstalleerd: %1$d. Ze verschijnen zodra ze geïnstalleerd zijn.</string>
+    <string name="sv_remplacer">VERVANGEN</string>
+    <string name="sv_sauve">Instellingen opgeslagen</string>
+    <string name="sv_restaure">Instellingen hersteld</string>
+    <string name="sv_echec">Het bestand kon niet worden geschreven</string>
+    <string name="sv_illisible">Dit is geen back-up van Saki Home: niets gewijzigd</string>
+    <string name="sv_plus_recent">Back-up van een nieuwere versie: niets gewijzigd</string>
+    <string name="sv_pas_fichiers">Geen bestandsbeheer op deze telefoon</string>
 </resources>

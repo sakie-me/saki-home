@@ -66,6 +66,8 @@ class SystemControls(private val ctx: Context, private val shell: ShellAccess) {
     }
     init { runCatching { cam.registerTorchCallback(torchCallback, main) } }
 
+    fun close() { runCatching { cam.unregisterTorchCallback(torchCallback) } }
+
     /** Requested states, shown for 2.5 s until the system catches up. */
     private val wanted = mutableMapOf<PanelTile, Pair<Boolean, Long>>()
 

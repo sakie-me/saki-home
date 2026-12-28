@@ -33,7 +33,14 @@ class ShellAccess(private val ctx: Context) {
     }
 
     // Drop the service when Shizuku dies.
-    init { Shizuku.addBinderDeadListener { shell = null } }
+    private val onShizukuDead = Shizuku.OnBinderDeadListener { shell = null }
+    init { Shizuku.addBinderDeadListener(onShizukuDead) }
+
+    fun close() {
+        Shizuku.removeBinderDeadListener(onShizukuDead)
+        runCatching { Shizuku.unbindUserService(args, connection, false) }
+        queue.shutdown()
+    }
 
     fun requestPermission(answer: (Boolean) -> Unit) {
         if (!shizukuRunning) { answer(false); return }

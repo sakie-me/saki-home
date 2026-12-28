@@ -162,6 +162,13 @@ object ThemeOptions {
         dialog?.takeIf { it.ownerActivity === a }?.let { runCatching { it.dismiss() }; dialog = null }
     }
 
+    /** Save the theme and plan the offer to the other app. */
+    fun select(ctx: android.content.Context, id: String) {
+        if (id == Palette.savedId(ctx)) return
+        Palette.select(ctx, id)
+        offerPending = ThemeSync.otherApp(ctx) != null
+    }
+
     private fun name(ctx: android.content.Context, id: String) = ctx.getString(when (id) {
         "nuit" -> app.sakixi.commun.R.string.theme_night
         "ambre" -> app.sakixi.commun.R.string.theme_amber
@@ -181,8 +188,7 @@ object ThemeOptions {
                             setOnClickListener {
                                 if (t.id == Palette.theme.id) return@setOnClickListener
                                 performHapticFeedback(android.view.HapticFeedbackConstants.SEGMENT_TICK)
-                                Palette.select(ctx, t.id)
-                                offerPending = ThemeSync.otherApp(ctx) != null
+                                select(ctx, t.id)
                                 rebuild()
                             }
                         }, android.widget.LinearLayout.LayoutParams(0, (84 * d).toInt(), 1f).apply {

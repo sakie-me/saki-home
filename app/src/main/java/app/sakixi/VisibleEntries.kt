@@ -12,4 +12,10 @@ class VisibleEntries(val backing: MutableList<Entry>, private val isVisible: (En
         val i = if (index < v.size) v[index] else if (v.isEmpty()) backing.size else v.last() + 1
         backing.add(i, element)
     }
+
+    /** Replace a folder with its content, hidden apps included. */
+    fun unfold(index: Int) {
+        val i = visibleIndices()[index]
+        backing.addAll(i, backing.removeAt(i).children!!)
+    }
 }

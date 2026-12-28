@@ -16,7 +16,7 @@ object Calculator {
         val v = runCatching { Parser(e).parseAll() }.getOrNull() ?: return null
         if (v.isNaN() || v.isInfinite()) return null
         val f = DecimalFormat("#,##0.########", DecimalFormatSymbols(Locale.getDefault()))
-        return f.format(v)
+        return f.format(if (Math.abs(v) <= 5e-9) 0.0 else v)
     }
 
     /** Parse by recursive descent: sum > product > power > unary (and %) > atom. */

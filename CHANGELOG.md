@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (December 2026)
+
+### New
+- **Save your settings to a file, and restore them.** In OPTIONS, under BACKUP. The file holds your apps, folders, names, panel, options, theme and language. Android's permissions and the wallpaper are not in it. Nothing is saved on its own, and no permission was added.
+
+### Safer
+- The list of your apps is written in one go: a phone that shuts down in the middle no longer leaves half a list.
+- When `entrees.txt` is replaced from outside, the former list is kept in `entrees-avant.txt`.
+- When Android refuses to give the state of the network or the battery, Saki Home keeps the last one instead of closing.
+
+### Fixed
+- App names that start with `#`, and names with `=` inside a folder, are kept.
+- An all-day event from the day before no longer stays on the home screen.
+- Renaming or numbering an app right after putting it in a folder, or while the list changes, applies to the right one.
+- Removing a folder that holds uninstalled apps works.
+- The calculator no longer answers "-0".
+- A slider no longer freezes after an interrupted gesture.
+- A permission request closed without an answer no longer counts as a refusal the first time.
+- Memory is freed after each switch between light and dark mode.
+
 ## 0.2.1 (December 2026)
 
 ### New

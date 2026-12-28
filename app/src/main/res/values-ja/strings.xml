@@ -167,4 +167,18 @@
     <string name="fond_explication">Android がテーマの色の無地のプレビューを表示します。これで正常です。確定してから、ホーム画面とロック画面の両方を選んでください。</string>
     <string name="fond_annuler">キャンセル</string>
     <string name="fond_continuer">続ける</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">バックアップ</string>
+    <string name="sv_sauver">ファイルに保存  ›</string>
+    <string name="sv_restaurer">ファイルから復元  ›</string>
+    <string name="sv_question">現在の設定をこのファイルの設定に置き換えますか？\n\nアプリ：%1$d\nフォルダ：%2$d</string>
+    <string name="sv_absentes">未インストール：%1$d。インストールすると表示されます。</string>
+    <string name="sv_remplacer">置き換える</string>
+    <string name="sv_sauve">設定を保存しました</string>
+    <string name="sv_restaure">設定を復元しました</string>
+    <string name="sv_echec">ファイルに書き込めませんでした</string>
+    <string name="sv_illisible">Saki Homeのバックアップではありません。変更はありません</string>
+    <string name="sv_plus_recent">新しいバージョンのバックアップです。変更はありません</string>
+    <string name="sv_pas_fichiers">ファイルマネージャーがありません</string>
 </resources>

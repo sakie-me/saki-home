@@ -168,4 +168,18 @@
     <string name="fond_explication">Android mostrará una vista previa lisa del color de tu tema. Es normal: confírmala y elige la pantalla de inicio y la de bloqueo.</string>
     <string name="fond_annuler">CANCELAR</string>
     <string name="fond_continuer">CONTINUAR</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">COPIA DE SEGURIDAD</string>
+    <string name="sv_sauver">GUARDAR EN UN ARCHIVO  ›</string>
+    <string name="sv_restaurer">RESTAURAR DESDE UN ARCHIVO  ›</string>
+    <string name="sv_question">¿Reemplazar tus ajustes actuales por los de este archivo?\n\nAplicaciones: %1$d\nCarpetas: %2$d</string>
+    <string name="sv_absentes">Aún sin instalar: %1$d. Aparecerán cuando se instalen.</string>
+    <string name="sv_remplacer">REEMPLAZAR</string>
+    <string name="sv_sauve">Ajustes guardados</string>
+    <string name="sv_restaure">Ajustes restaurados</string>
+    <string name="sv_echec">No se ha podido escribir el archivo</string>
+    <string name="sv_illisible">No es una copia de seguridad de Saki Home: nada ha cambiado</string>
+    <string name="sv_plus_recent">Copia de seguridad de una versión más reciente: nada ha cambiado</string>
+    <string name="sv_pas_fichiers">No hay gestor de archivos en este teléfono</string>
 </resources>

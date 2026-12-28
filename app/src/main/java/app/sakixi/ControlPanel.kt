@@ -182,7 +182,11 @@ class ControlPanel(
                 pressed = -1; slider = 0; pressedButton = 0
                 invalidate()
             }
-            MotionEvent.ACTION_CANCEL -> { removeCallbacks(longPress); pressed = -1; slider = 0; pressedButton = 0; invalidate() }
+            MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(longPress)
+                if (slider != 0) setSlider(if (slider == 1) brightnessTouch else volumeTouch, true)
+                pressed = -1; slider = 0; pressedButton = 0; invalidate()
+            }
         }
         return true
     }
@@ -229,8 +233,9 @@ class ControlPanel(
         return true
     }
 
-    private fun dragSlider(x: Float, isFinal: Boolean) {
-        val f = fraction(x)
+    private fun dragSlider(x: Float, isFinal: Boolean) = setSlider(fraction(x), isFinal)
+
+    private fun setSlider(f: Float, isFinal: Boolean) {
         if (slider == 1) { brightnessTouch = f; controls.setBrightness(f, isFinal) }
         else { volumeTouch = f; controls.setVolume(f) }
         if (isFinal) { brightnessTouch = -1f; volumeTouch = -1f }

@@ -168,4 +168,18 @@
     <string name="fond_explication">Android mostrerà un\'anteprima a tinta unita nel colore del tuo tema. È normale: confermala, poi scegli la schermata Home e quella di blocco.</string>
     <string name="fond_annuler">ANNULLA</string>
     <string name="fond_continuer">CONTINUA</string>
+
+    <!-- Settings backup -->
+    <string name="sv_titre">BACKUP</string>
+    <string name="sv_sauver">SALVA IN UN FILE  ›</string>
+    <string name="sv_restaurer">RIPRISTINA DA UN FILE  ›</string>
+    <string name="sv_question">Sostituire le impostazioni attuali con quelle di questo file?\n\nApp: %1$d\nCartelle: %2$d</string>
+    <string name="sv_absentes">Non ancora installate: %1$d. Appariranno una volta installate.</string>
+    <string name="sv_remplacer">SOSTITUISCI</string>
+    <string name="sv_sauve">Impostazioni salvate</string>
+    <string name="sv_restaure">Impostazioni ripristinate</string>
+    <string name="sv_echec">Impossibile scrivere il file</string>
+    <string name="sv_illisible">Non è un backup di Saki Home: nulla è cambiato</string>
+    <string name="sv_plus_recent">Backup di una versione più recente: nulla è cambiato</string>
+    <string name="sv_pas_fichiers">Nessun gestore di file su questo telefono</string>
 </resources>

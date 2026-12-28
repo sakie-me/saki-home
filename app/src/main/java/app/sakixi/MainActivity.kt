@@ -33,6 +33,9 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
+private const val SAVE_FILE = 6
+private const val OPEN_FILE = 7
+
 class MainActivity : Activity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(FontScale.wrap(base))
 
@@ -203,8 +206,8 @@ class MainActivity : Activity() {
             openOrSay(view, getString(R.string.m_pas_agenda))
         }
         Notifications.onChange = { home.badges = Notifications.badges; home.nowPlaying = if (UserPrefs.player(this)) Notifications.nowPlaying else null }
-        rikka.shizuku.Shizuku.addBinderReceivedListenerSticky { home.post { home.invalidate(); panel.invalidate() } }
-        rikka.shizuku.Shizuku.addBinderDeadListener { home.post { home.invalidate(); panel.invalidate() } }
+        rikka.shizuku.Shizuku.addBinderReceivedListenerSticky(onShizukuStart)
+        rikka.shizuku.Shizuku.addBinderDeadListener(onShizukuStop)
         controls = SystemControls(this, shell)
         panel = ControlPanel(
             this, controls, mono,
@@ -225,7 +228,8 @@ class MainActivity : Activity() {
         root.addView(buildSearch())
         root.addView(buildEditor())
         root.addView(panel)
-        options = OptionsPanel(this, mono, monoLight, onCloseRequest = { options.close() }, onChange = { applyPrefs() })
+        options = OptionsPanel(this, mono, monoLight, onCloseRequest = { options.close() }, onChange = { applyPrefs() },
+            onSaveSettings = { pickBackupTarget() }, onRestoreSettings = { pickBackupSource() })
         root.addView(options)
         hideCovered(root, listOf(search, editor, panel, options))
         home.onOpenOptions = { if (search.visibility != View.VISIBLE && editor.visibility != View.VISIBLE) options.open() }
@@ -317,7 +321,18 @@ class MainActivity : Activity() {
     }
     private var ignoreUntilUp = false
 
-    override fun onDestroy() { ThemeOptions.forgetDialog(this); ThemeSync.forget(this); super.onDestroy() }
+    private val onShizukuStart = rikka.shizuku.Shizuku.OnBinderReceivedListener { redrawShizukuState() }
+    private val onShizukuStop = rikka.shizuku.Shizuku.OnBinderDeadListener { redrawShizukuState() }
+    private fun redrawShizukuState() { home.post { home.invalidate(); panel.invalidate() } }
+
+    override fun onDestroy() {
+        ThemeOptions.forgetDialog(this); ThemeSync.forget(this)
+        // Listeners kept outside the screen would hold it in memory.
+        rikka.shizuku.Shizuku.removeBinderReceivedListener(onShizukuStart)
+        rikka.shizuku.Shizuku.removeBinderDeadListener(onShizukuStop)
+        controls.close(); shell.close()
+        super.onDestroy()
+    }
 
     override fun onSaveInstanceState(b: Bundle) {
         super.onSaveInstanceState(b)
@@ -334,8 +349,8 @@ class MainActivity : Activity() {
         readNavigationMode()
         if (editor.visibility != View.VISIBLE) home.closeFolder(animate = false)
         val appsChanged = rereadInstalled()
-        if (store.rereadIfChanged()) { closeEditor(); home.listChanged(0) }
-        else if (appsChanged) { closeEditor(); home.listChanged() }
+        if (store.rereadIfChanged()) { dropField(); closeEditor(); home.listChanged(0) }
+        else if (appsChanged) { dropField(); closeEditor(); home.listChanged() }
         Thread {
             val q = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val l = packageManager.queryIntentActivities(q, 0)
@@ -377,8 +392,12 @@ class MainActivity : Activity() {
         if (getSharedPreferences("sakixi", MODE_PRIVATE).getBoolean("refus_$p", false))
             runCatching { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 android.net.Uri.fromParts("package", packageName, null))) }
-        else requestPermissions(arrayOf(p), code)
+        else {
+            refusedBefore = shouldShowRequestPermissionRationale(p)
+            requestPermissions(arrayOf(p), code)
+        }
     }
+    private var refusedBefore = false
 
     /** Offer once to become the home app. */
     private fun welcome(root: FrameLayout) {
@@ -710,14 +729,67 @@ class MainActivity : Activity() {
         }
     }
 
+    // ---------------- Settings backup ----------------
+    private fun pickBackupTarget() = pickFile(Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
+        .putExtra(Intent.EXTRA_TITLE, "saki-home-${java.time.LocalDate.now()}.json"), SAVE_FILE)
+
+    // Any type: some file managers do not recognise .json and grey it out.
+    private fun pickBackupSource() = pickFile(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), OPEN_FILE)
+
+    private fun pickFile(picker: Intent, request: Int) {
+        runCatching { startActivityForResult(picker.addCategory(Intent.CATEGORY_OPENABLE), request) }
+            .onFailure { toast(getString(R.string.sv_pas_fichiers)) }
+    }
+
+    override fun onActivityResult(request: Int, result: Int, data: Intent?) {
+        super.onActivityResult(request, result, data)
+        val uri = data?.data?.takeIf { result == RESULT_OK } ?: return
+        when (request) {
+            SAVE_FILE -> inBackground({ SettingsBackup.write(this, uri, store) }) { outcome ->
+                toast(getString(if (outcome.isSuccess) R.string.sv_sauve else R.string.sv_echec))
+            }
+            OPEN_FILE -> inBackground({ SettingsBackup.read(this, uri, store) }) { outcome ->
+                outcome.onSuccess { confirmRestore(it) }.onFailure {
+                    toast(getString(if (it is NewerBackupException) R.string.sv_plus_recent else R.string.sv_illisible))
+                }
+            }
+        }
+    }
+
+    /** Run slow work off the main thread, then hand its outcome to the open screen. */
+    private fun <T> inBackground(work: () -> T, done: (Result<T>) -> Unit) {
+        Thread {
+            val outcome = runCatching(work)
+            handler.post { if (!isFinishing && !isDestroyed) done(outcome) }
+        }.start()
+    }
+
+    private fun confirmRestore(saved: SavedSettings) {
+        val apps = saved.entries.flatMap { it.children ?: listOf(it) }
+        val missing = apps.count { it.pkg !in installed }
+        var question = getString(R.string.sv_question, apps.size, saved.entries.count { it.isFolder })
+        if (missing > 0) question += "\n\n" + getString(R.string.sv_absentes, missing)
+        options.confirm(question, getString(R.string.sv_remplacer)) {
+            SettingsBackup.restore(this, saved, store)
+            toast(getString(R.string.sv_restaure))
+            options.visibility = View.GONE
+            // Android rebuilds the screen itself when the language changes.
+            if (saved.language == null || saved.language == resources.configuration.locales[0].language) recreate()
+        }
+    }
+
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(code, permissions, grantResults)
         if (code == 4) reopenSearch = true   // onResume closes the search first.
         if (code == 2 || code == 3) {
             val p = permissions.firstOrNull() ?: return
             if (isGranted(p)) applyPrefs()
-            else if (!shouldShowRequestPermissionRationale(p))   // "Don't ask again" was chosen.
-                getSharedPreferences("sakixi", MODE_PRIVATE).edit().putBoolean("refus_$p", true).apply()
+            else if (!shouldShowRequestPermissionRationale(p)) {
+                // Android answers the same for a closed window and a final refusal: allow one closed window.
+                val prefs = getSharedPreferences("sakixi", MODE_PRIVATE)
+                val isFinal = refusedBefore || prefs.getBoolean("dismissed_$p", false)
+                prefs.edit().putBoolean(if (isFinal) "refus_$p" else "dismissed_$p", true).apply()
+            }
         }
     }
     private var reopenSearch = false
@@ -890,14 +962,14 @@ class MainActivity : Activity() {
 
     private fun rename() {
         val e = list.getOrNull(editing) ?: return
-        typingNumber = false
+        typingNumber = false; typingFolder = false
         showField(TEXT_CAPS, null, e.label)
     }
 
     /** Ask for the new position; the other entries shift by one. */
     private fun askNumber() {
         if (editing !in list.indices) return
-        typingNumber = true
+        typingNumber = true; typingFolder = false
         showField(InputType.TYPE_CLASS_NUMBER, getString(R.string.m_numero_place, list.size), "")
     }
 
@@ -951,13 +1023,19 @@ class MainActivity : Activity() {
 
     /** Ask for a folder name; an existing folder just receives the entry. */
     private fun newFolder() {
-        typingFolder = true
+        typingFolder = true; typingNumber = false
         showField(TEXT_CAPS, getString(R.string.m_nom_dossier), "")
     }
 
     private fun hideField() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(nameField.windowToken, 0)
         nameField.clearFocus(); nameField.visibility = View.GONE; editTitle.visibility = View.VISIBLE
+    }
+
+    /** Forget the text being typed. */
+    private fun dropField() {
+        if (nameField.visibility == View.VISIBLE) hideField()
+        typingFolder = false; typingNumber = false
     }
 
     private fun confirmField() {
@@ -1012,8 +1090,7 @@ class MainActivity : Activity() {
             removeArmed = true; removeButton.text = getString(R.string.m_retirer_confirmer)
             removeButton.setTextColor(Palette.ACCENT); return
         }
-        val e = list.removeAt(editing)
-        if (e.isFolder) list.addAll(editing, e.children!!)
+        if (list[editing].isFolder) home.unfold(editing) else list.removeAt(editing)
         removeButton.setTextColor(Palette.ACCENT_LINE)
         disappear(editor, 0.98f, 130)
         val f = home.folder

@@ -96,6 +96,9 @@ class HomeView(
     /** Return the installed apps of the open folder, else of the main list. */
     val entries: MutableList<Entry> get() = folder?.let { f -> folderView?.takeIf { it.backing === f.children } ?: VisibleEntries(f.children!!, ::isVisible).also { folderView = it } } ?: rootView
 
+    /** Replace a folder of the main list with its content. */
+    fun unfold(index: Int) = rootView.unfold(index)
+
     // Restored when leaving the folder.
     private var scrollBeforeFolder = 0f
 
